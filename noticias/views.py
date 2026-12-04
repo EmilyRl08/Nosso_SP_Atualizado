@@ -1,3 +1,4 @@
+
 import os
 import re
 import unicodedata
@@ -16,13 +17,12 @@ from .models import (
 )
 
 EXTENSOES_FOTO = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
-TAMANHO_MAXIMO_FOTO = 5 * 1024 * 1024  # 5 MB
+TAMANHO_MAXIMO_FOTO = 5 * 1024 * 1024
 EXTENSOES_CURRICULO = {".pdf", ".doc", ".docx"}
-TAMANHO_MAXIMO_CURRICULO = 5 * 1024 * 1024  # 5 MB
+TAMANHO_MAXIMO_CURRICULO = 5 * 1024 * 1024
 
 
 # FILTRO DE PALAVRÕES
-# Para bloquear outra palavra, é só acrescentar na lista (sem acento).
 PALAVROES = [
     "porra", "caralho", "merda", "bosta", "puta", "puto", "putaria",
     "foda", "fodase", "foder", "fodido", "fodida", "cu", "cuzao", "cuzona",
@@ -31,12 +31,10 @@ PALAVROES = [
     "desgracado", "desgracada", "corno", "vagabundo", "vagabunda",
 ]
 
-# Números e símbolos usados para disfarçar letras (ex.: m3rd@).
 DISFARCES = str.maketrans("013457@$", "oieastas")
 
 
 def sem_repeticao(palavra):
-    """Junta letras repetidas: "meeerda" vira "merda"."""
     return re.sub(r"(.)\1+", r"\1", palavra)
 
 
@@ -52,14 +50,12 @@ def tem_palavrao(texto):
     texto = "".join(c for c in texto if not unicodedata.combining(c))
     texto = texto.translate(DISFARCES)
 
-    # Junta letras separadas: "p o r r a" ou "p.o.r.r.a".
     texto = re.sub(
         r"\b(?:[a-z][ .\-_*]+){2,}[a-z]\b",
         lambda trecho: re.sub(r"[^a-z]", "", trecho.group()),
         texto
     )
 
-    # Compara palavra inteira, para não bloquear "curso" ou "computador".
     return any(
         sem_repeticao(palavra) in PALAVROES_BLOQUEADOS
         for palavra in re.findall(r"[a-z]+", texto)
@@ -157,15 +153,13 @@ def login(request):
 
         request.session.flush()
 
-        if email == EMAIL_JORNALISTA and senha == SENHA_JORNALISTA:
+        if email.lower() == EMAIL_JORNALISTA.lower() and senha == SENHA_JORNALISTA:
             request.session["usuario_tipo"] = "jornalista"
             request.session["usuario_email"] = email
             request.session["usuario_nome"] = "João Silva"
             return redirect("painel")
 
-            
-
-                administrador = next(
+        administrador = next(
             (
                 admin for admin in ADMINISTRADORES
                 if admin["email"].lower() == email.lower()
@@ -177,10 +171,10 @@ def login(request):
         if administrador:
             request.session["usuario_tipo"] = "administrador"
             request.session["usuario_email"] = administrador["email"]
-            request.session["usuario_nome"] = "Administrador"
+            request.session["usuario_nome"] = administrador["nome"]
             return redirect("administracao")
 
-        elif email == EMAIL_LEITOR and senha == SENHA_LEITOR:
+        elif email.lower() == EMAIL_LEITOR.lower() and senha == SENHA_LEITOR:
             request.session["usuario_tipo"] = "leitor"
             request.session["usuario_email"] = email
             request.session["usuario_nome"] = "Leitor"
@@ -220,17 +214,14 @@ def logout(request):
     return redirect("login")
 
 
-
 # DETALHES DA NOTÍCIA E COMENTÁRIOS
 def noticia(request):
     publicacao_id = request.GET.get("id", "")
 
-    # Um id que não seja número (ex.: ?id=abc) é tratado como "não encontrada".
     if not publicacao_id.isdigit():
         raise Http404("Notícia não encontrada.")
 
     if eh_administrador(request):
-        # O administrador pode ler qualquer notícia para decidir se aprova.
         publicacao = get_object_or_404(Noticia, id=publicacao_id)
     else:
         publicacao = get_object_or_404(
@@ -239,7 +230,6 @@ def noticia(request):
             status="publicado"
         )
 
-    # Busca o nome do jornalista que criou a notícia.
     autor_nome = ""
 
     if publicacao.autor_email:
@@ -268,7 +258,6 @@ def noticia(request):
             )
 
         else:
-            # O nome vem sempre da conta; o leitor não digita nome.
             Comentario.objects.create(
                 noticia=publicacao,
                 nome=nome[:100] or "Leitor",
@@ -342,7 +331,6 @@ def painel(request):
 
 
 def validar_foto(arquivo):
-    """Retorna uma mensagem de erro, ou "" se a foto for válida."""
     extensao = os.path.splitext(arquivo.name)[1].lower()
 
     if extensao not in EXTENSOES_FOTO:
@@ -385,8 +373,6 @@ def formulario_noticia(request, instancia):
         status = request.POST.get("status", "rascunho")
         regiao = request.POST.get("regiao", "")
 
-        # O jornalista salva rascunho ou envia para aprovação;
-        # quem publica de fato é o administrador.
         if status not in ["rascunho", "pendente"]:
             status = "pendente" if status == "publicado" else "rascunho"
 
@@ -413,7 +399,6 @@ def formulario_noticia(request, instancia):
             noticia_salva.categoria = request.POST.get("categoria", "").strip()
             noticia_salva.bairro = bairro
             noticia_salva.rua = rua
-            # "local" resume o endereço nos cards (início, explorar).
             noticia_salva.local = ", ".join(
                 parte for parte in [rua, bairro] if parte
             )[:150]
@@ -559,8 +544,8 @@ def cadastro_leitor(request):
 
         emails_reservados = [
             EMAIL_JORNALISTA.lower(),
-            EMAIL_ADMIN.lower(),
             EMAIL_LEITOR.lower(),
+            *[admin["email"].lower() for admin in ADMINISTRADORES],
         ]
 
         if not nome or not email or not senha:
@@ -590,8 +575,6 @@ def cadastro_leitor(request):
 
             iniciar_sessao_leitor(request, leitor)
 
-            # Após cadastrar, o leitor vai para a página inicial
-            # já com o perfil e o acesso ao dashboard.
             return redirect("home")
 
     return render(
@@ -610,7 +593,6 @@ def portal_leitor(request):
         email__iexact=request.session.get("usuario_email", "")
     ).first()
 
-    # Se o administrador já aceitou o pedido, o perfil vira jornalista.
     if leitor and leitor.jornalista:
         request.session["usuario_tipo"] = "jornalista"
         return redirect("painel")
@@ -779,7 +761,6 @@ def decidir_solicitacao(request, id, acao):
         solicitacao.status = "aceita"
         solicitacao.save()
 
-        # O perfil vira jornalista automaticamente.
         solicitacao.leitor.jornalista = True
         solicitacao.leitor.save()
 

@@ -161,7 +161,7 @@ img {
     background-color: var(--olive);
     background-image:
         linear-gradient(rgba(20, 24, 18, 0.68), rgba(20, 24, 18, 0.72)),
-        url("https://images.unsplash.com/photo-1543059080-f9b1272213d5?auto=format&fit=crop&w=1800&q=80");
+        url("https://commons.wikimedia.org/wiki/Special:FilePath/Paulista_Avenue,_S%C3%A3o_Paulo,_Brazil.jpg?width=1280");
     background-size: cover;
     background-position: center;
     color: #fff;

@@ -1,505 +1,618 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ publicacao.titulo }} | Nosso SP</title>
+
+    <link rel="stylesheet" href="{% static 'css/noticia.css' %}">
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <style>
+        /* MENU HAMBÚRGUER (celular) */
+        .hamburger {
+            display: none;
+        }
+
+        @media (max-width: 800px) {
+            .cabecalho {
+                position: relative;
+                z-index: 1100; /* fica acima do mapa */
+                flex-wrap: nowrap;
+                gap: 12px;
+            }
+
+            .cabecalho .logo {
+                margin-right: auto;
+            }
+
+            .hamburger {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                gap: 5px;
+                width: 44px;
+                height: 44px;
+                flex-shrink: 0;
+                border: 1px solid rgba(38, 39, 34, .2);
+                border-radius: 9px;
+                background: transparent;
+                cursor: pointer;
+            }
+
+            .hamburger span {
+                width: 22px;
+                height: 2px;
+                border-radius: 2px;
+                background: #262722;
+                transition: transform .25s, opacity .25s;
+            }
+
+            /* Vira um X quando o menu está aberto */
+            .hamburger[aria-expanded="true"] span:nth-child(1) {
+                transform: translateY(7px) rotate(45deg);
+            }
+
+            .hamburger[aria-expanded="true"] span:nth-child(2) {
+                opacity: 0;
+            }
+
+            .hamburger[aria-expanded="true"] span:nth-child(3) {
+                transform: translateY(-7px) rotate(-45deg);
+            }
+
+            .cabecalho .menu {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                width: auto;
+                flex-direction: column;
+                align-items: stretch;
+                flex-wrap: nowrap;
+                gap: 0;
+                padding: 6px 7% 14px;
+                background: #F3EBDD;
+                border-bottom: 1px solid rgba(38, 39, 34, .12);
+                box-shadow: 0 16px 30px rgba(0, 0, 0, .14);
+                visibility: hidden;
+                opacity: 0;
+                transform: translateY(-8px);
+                transition: opacity .25s, transform .25s, visibility .25s;
+            }
+
+            .cabecalho .menu.is-open {
+                visibility: visible;
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            .cabecalho .menu a {
+                padding: 12px 0;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
 
-:root {
-    --creme: #F3EBDD;
-    --terracota: #C65D3A;
-    --verde: #343D2E;
-    --amarelo: #E4B85E;
-    --escuro: #262722;
-    --branco: #FFFDF8;
-    --cinza: #77776F;
-}
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-html {
-    scroll-behavior: smooth;
-}
-
-body {
-    background: var(--creme);
-    color: var(--escuro);
-    font-family: 'Manrope', sans-serif;
-    line-height: 1.7;
-}
-
-a {
-    color: inherit;
-    text-decoration: none;
-}
-
-img {
-    display: block;
-    width: 100%;
-    object-fit: cover;
-}
-
-/* CABEÇALHO */
-
-.cabecalho {
-    min-height: 88px;
-    padding: 20px 7%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 30px;
-    border-bottom: 1px solid rgba(38, 39, 34, 0.12);
-}
-
-.logo {
-    font-family: 'DM Serif Display', serif;
-    font-size: 35px;
-    letter-spacing: -1.5px;
-}
-
-.logo span {
-    color: var(--terracota);
-}
-
-.menu {
-    display: flex;
-    align-items: center;
-    gap: 32px;
-}
-
-.menu a {
-    font-size: 13px;
-    font-weight: 700;
-    transition: color 0.2s;
-}
-
-.menu a:hover,
-.menu a.ativo {
-    color: var(--terracota);
-}
-
-.botao-cabecalho {
-    padding: 12px 19px;
-    background: var(--verde);
-    color: var(--branco);
-    font-size: 12px;
-    font-weight: 700;
-    border-radius: 4px;
-    transition: background 0.2s;
-}
-
-.botao-cabecalho:hover {
-    background: var(--terracota);
-}
-
-/* PÁGINA DA NOTÍCIA */
-
-.pagina-noticia {
-    width: 86%;
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 40px 0 100px;
-}
-
-.voltar {
-    display: inline-block;
-    margin-bottom: 45px;
-    color: var(--cinza);
-    font-size: 12px;
-    font-weight: 700;
-    transition: color 0.2s;
-}
-
-.voltar:hover {
-    color: var(--terracota);
-}
-
-.cabecalho-noticia {
-    max-width: 850px;
-    margin: 0 auto;
-}
-
-.categoria {
-    display: inline-block;
-    color: var(--terracota);
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 2px;
-}
-
-.cabecalho-noticia h1 {
-    margin: 20px 0;
-    font-family: 'DM Serif Display', serif;
-    font-size: clamp(42px, 6vw, 72px);
-    font-weight: normal;
-    line-height: 1.1;
-    letter-spacing: -1.5px;
-    overflow-wrap: anywhere;
-    word-break: break-word;
-    hyphens: auto;
-}
-
-.resumo {
-    max-width: 700px;
-    color: var(--cinza);
-    font-size: 16px;
-    line-height: 1.9;
-}
-
-/* AUTOR E DATA */
-
-.informacoes {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin: 30px 0 40px;
-}
-
-.avatar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 43px;
-    height: 43px;
-    border-radius: 50%;
-    background: var(--verde);
-    color: var(--branco);
-    font-size: 12px;
-    font-weight: 800;
-}
-
-.autor {
-    font-size: 12px;
-    font-weight: 800;
-}
-
-.data {
-    color: var(--cinza);
-    font-size: 11px;
-}
-
-/* IMAGEM PRINCIPAL */
-
-.imagem-principal {
-    margin-bottom: 55px;
-}
-
-.imagem-principal img {
-    max-height: 560px;
-    aspect-ratio: 16 / 9;
-    border-radius: 4px;
-}
-
-.imagem-principal figcaption {
-    margin-top: 12px;
-    color: var(--cinza);
-    font-size: 11px;
-}
-
-/* TEXTO DA MATÉRIA */
-
-.conteudo-noticia {
-    max-width: 720px;
-    margin: 0 auto;
-}
-
-.conteudo-noticia p {
-    margin-bottom: 24px;
-    font-size: 15px;
-    line-height: 2;
-}
-
-.conteudo-noticia .abertura {
-    font-size: 19px;
-    line-height: 1.9;
-}
-
-.conteudo-noticia h2 {
-    margin: 45px 0 18px;
-    font-family: 'DM Serif Display', serif;
-    font-size: 35px;
-    font-weight: normal;
-    line-height: 1.25;
-}
-
-.conteudo-noticia blockquote {
-    margin: 40px 0;
-    padding: 15px 0 15px 25px;
-    border-left: 4px solid var(--terracota);
-    color: var(--verde);
-    font-family: 'DM Serif Display', serif;
-    font-size: 27px;
-    line-height: 1.5;
-}
-
-/* COMENTÁRIOS */
-
-.comentarios {
-    max-width: 720px;
-    margin: 100px auto 0;
-    padding-top: 45px;
-    border-top: 1px solid rgba(38, 39, 34, 0.18);
-}
-
-.titulo-comentarios h2 {
-    margin-top: 8px;
-    font-family: 'DM Serif Display', serif;
-    font-size: 43px;
-    font-weight: normal;
-}
-
-.titulo-comentarios h2 span {
-    color: var(--terracota);
-}
-
-.titulo-comentarios > p:last-child {
-    margin-top: 8px;
-    color: var(--cinza);
-    font-size: 13px;
-}
-
-.etiqueta {
-    color: var(--terracota);
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 2px;
-}
-
-.formulario-comentario {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-    margin-top: 30px;
-}
-
-.formulario-comentario label {
-    font-size: 12px;
-    font-weight: 800;
-}
-
-.formulario-comentario textarea {
-    width: 100%;
-    padding: 16px;
-    border: 1px solid #DED9CF;
-    border-radius: 4px;
-    outline: none;
-    background: var(--branco);
-    color: var(--escuro);
-    font-family: inherit;
-    font-size: 13px;
-    line-height: 1.7;
-    resize: vertical;
-}
-
-.formulario-comentario textarea:focus {
-    border-color: var(--terracota);
-}
-
-.botao-comentar {
-    padding: 14px 20px;
-    border: none;
-    border-radius: 4px;
-    background: var(--terracota);
-    color: white;
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 800;
-    cursor: pointer;
-    transition: background 0.2s;
-}
-
-.botao-comentar:hover {
-    background: var(--verde);
-}
-
-.comentario-exemplo {
-    display: flex;
-    align-items: flex-start;
-    gap: 15px;
-    margin-top: 45px;
-    padding: 25px;
-    background: var(--branco);
-    border-radius: 4px;
-}
-
-.avatar-claro {
-    background: var(--amarelo);
-    color: var(--escuro);
-}
-
-.nome-comentario {
-    margin-bottom: 8px;
-    font-size: 12px;
-    font-weight: 800;
-}
-
-.texto-comentario {
-    color: var(--cinza);
-    font-size: 12px;
-    line-height: 1.8;
-}
-
-/* RODAPÉ */
-
-.rodape {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    padding: 30px 7%;
-    border-top: 1px solid rgba(38, 39, 34, 0.15);
-}
-
-.rodape .logo {
-    font-size: 28px;
-}
-
-.rodape p,
-.rodape > span {
-    color: var(--cinza);
-    font-size: 11px;
-}
-
-/* RESPONSIVIDADE */
-
-@media (max-width: 800px) {
-    .cabecalho {
-        flex-wrap: wrap;
-    }
-
-    .menu {
-        order: 3;
-        width: 100%;
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 18px;
-    }
-
-    .pagina-noticia {
-        width: 90%;
-    }
-
-    .rodape {
-        flex-wrap: wrap;
-    }
-}
-
-@media (max-width: 500px) {
-    .cabecalho {
-        padding: 16px 5%;
-        gap: 15px;
-    }
-
-    .logo {
-        font-size: 30px;
-    }
-
-    .botao-cabecalho {
-        padding: 10px;
-        font-size: 10px;
-    }
-
-    .menu {
-        justify-content: flex-start;
-        gap: 15px;
-    }
-
-    .menu a {
-        font-size: 11px;
-    }
-
-    .pagina-noticia {
-        padding-top: 25px;
-    }
-
-    .voltar {
-        margin-bottom: 30px;
-    }
-
-    .cabecalho-noticia h1 {
-        font-size: 41px;
-    }
-
-    .resumo {
-        font-size: 14px;
-    }
-
-    .imagem-principal {
-        margin-bottom: 35px;
-    }
-
-    .conteudo-noticia .abertura {
-        font-size: 17px;
-    }
-
-    .conteudo-noticia h2 {
-        font-size: 30px;
-    }
-
-    .conteudo-noticia blockquote {
-        font-size: 23px;
-    }
-
-    .comentarios {
-        margin-top: 65px;
-    }
-
-    .rodape {
-        align-items: flex-start;
-        flex-direction: column;
-        padding: 25px 7%;
-    }
-}
-
-/* SALVAR NOTÍCIA (LEITOR) */
-
-.form-favorito {
-    margin: 0 0 28px;
-}
-
-.botao-favorito {
-    padding: 11px 16px;
-    border: 1px solid var(--escuro);
-    border-radius: 3px;
-    background: transparent;
-    color: var(--escuro);
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 800;
-    cursor: pointer;
-    transition: background 0.2s ease, color 0.2s ease;
-}
-
-.botao-favorito:hover {
-    background: var(--verde);
-    color: var(--creme);
-}
-
-
-/* MAPA DA LOCALIZAÇÃO DO JORNALISTA */
-
-.mapa-jornalista {
-    margin: 0 0 40px;
-}
-
-.mapa-titulo {
-    margin-bottom: 10px;
-    color: var(--terracota);
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 2px;
-}
-
-.mapa-jornalista iframe {
-    display: block;
-    width: 100%;
-    height: 280px;
-    border: 0;
-    border-radius: 4px;
-}
-
-.mapa-endereco {
-    margin-top: 8px;
-    color: var(--cinza);
-    font-size: 11px;
-}
+<body>
+
+    <header class="cabecalho">
+
+        <a href="{% url 'home' %}" class="logo">nosso<span>SP.</span></a>
+
+        <nav class="menu" id="menuPrincipal">
+            <a href="{% url 'home' %}">Início</a>
+            <a href="{% url 'explorar' %}" class="ativo">Notícias</a>
+            <a href="{% url 'home' %}#categorias">Categorias</a>
+            <a href="{% url 'home' %}#sobre">Sobre nós</a>
+        </nav>
+
+        {% if request.session.usuario_tipo == "leitor" %}
+
+            <a href="{% url 'portal_leitor' %}" class="botao-cabecalho">
+                Meu dashboard
+            </a>
+
+        {% elif request.session.usuario_tipo == "jornalista" %}
+
+            <a href="{% url 'painel' %}" class="botao-cabecalho">
+                Meu dashboard
+            </a>
+
+        {% elif request.session.usuario_tipo == "administrador" %}
+
+            <a href="{% url 'administracao' %}" class="botao-cabecalho">
+                Meu dashboard
+            </a>
+
+        {% else %}
+
+            <a href="{% url 'login' %}" class="botao-cabecalho">
+                Entrar
+            </a>
+
+        {% endif %}
+
+        <button
+            type="button"
+            class="hamburger"
+            id="botaoMenu"
+            aria-label="Abrir menu"
+            aria-controls="menuPrincipal"
+            aria-expanded="false"
+        >
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+    </header>
+
+
+    <main class="pagina-noticia">
+
+        <a href="{% url 'explorar' %}" class="voltar">
+            Voltar para as notícias
+        </a>
+
+
+        <article>
+
+            <div class="cabecalho-noticia">
+
+                <span class="categoria">
+                    {{ publicacao.categoria|upper }}
+                </span>
+
+                <h1>{{ publicacao.titulo }}</h1>
+
+                <p class="resumo">
+                    {{ publicacao.resumo }}
+                </p>
+
+                <div class="informacoes">
+
+                    <div class="avatar">NS</div>
+
+                    <div>
+
+                        <p class="autor">Redação Nosso SP</p>
+
+                        <p class="data">
+
+                            {{ publicacao.data_criacao|date:"d/m/Y" }}
+
+                            {% if publicacao.regiao %}
+                                · {{ publicacao.regiao }}
+                            {% endif %}
+
+                            {% if publicacao.bairro %}
+                                · {{ publicacao.bairro }}
+                            {% elif publicacao.local %}
+                                · {{ publicacao.local }}
+                            {% endif %}
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                {% if publicacao.rua or publicacao.bairro or publicacao.regiao or publicacao.local %}
+
+                    <div class="mapa-jornalista">
+
+                        <p class="mapa-titulo">
+                            LOCALIZAÇÃO INFORMADA PELO JORNALISTA
+                        </p>
+
+                        <div
+                            id="mapa-interativo"
+                            style="height: 380px; width: 100%; border-radius: 8px; border: 1px solid #ddd;"
+                            data-rua="{{ publicacao.rua|default:'' }}"
+                            data-bairro="{{ publicacao.bairro|default:'' }}"
+                            data-regiao="{{ publicacao.regiao|default:'' }}"
+                            data-local="{{ publicacao.local|default:'' }}">
+                        </div>
+
+                        <p id="erro-mapa" style="display: none; margin-top: 10px;">
+                            Não foi possível localizar esse endereço. Confira os dados informados pelo jornalista.
+                        </p>
+
+                        <p class="mapa-endereco">
+                            {% if publicacao.rua %}
+                                {{ publicacao.rua }}
+                            {% endif %}
+
+                            {% if publicacao.bairro %}
+                                {% if publicacao.rua %}, {% endif %}
+                                {{ publicacao.bairro }}
+                            {% elif publicacao.local %}
+                                {% if publicacao.rua %}, {% endif %}
+                                {{ publicacao.local }}
+                            {% endif %}
+
+                            {% if publicacao.regiao %}
+                                · {{ publicacao.regiao }}
+                            {% endif %}
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <figure class="imagem-principal">
+
+                {% if publicacao.imagem_url %}
+
+                    <img
+                        src="{{ publicacao.imagem_url }}"
+                        alt="{{ publicacao.titulo }}"
+                    >
+
+                {% else %}
+
+                    <img
+                        src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1600&q=85"
+                        alt="Vista urbana de São Paulo"
+                    >
+
+                {% endif %}
+
+                <figcaption>
+
+                    {% if publicacao.regiao %}
+                        {{ publicacao.regiao }}
+                    {% endif %}
+
+                    {% if publicacao.bairro %}
+                        {% if publicacao.regiao %} · {% endif %}
+                        {{ publicacao.bairro }}
+                    {% elif publicacao.local %}
+                        {% if publicacao.regiao %} · {% endif %}
+                        {{ publicacao.local }}
+                    {% endif %}
+
+                    {% if not publicacao.regiao and not publicacao.bairro and not publicacao.local %}
+                        Uma notícia do portal Nosso SP.
+                    {% endif %}
+
+                </figcaption>
+
+            </figure>
+
+
+            {% if leitor_conectado %}
+
+                <form
+                    method="POST"
+                    action="{% url 'alternar_favorito' publicacao.id %}"
+                    class="form-favorito"
+                >
+
+                    {% csrf_token %}
+
+                    <input
+                        type="hidden"
+                        name="next"
+                        value="{% url 'noticia' %}?id={{ publicacao.id }}"
+                    >
+
+                    <button type="submit" class="botao-favorito">
+
+                        {% if favorita %}
+                            ♥ Remover das notícias salvas
+                        {% else %}
+                            ♡ Salvar notícia
+                        {% endif %}
+
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+
+            <div class="conteudo-noticia">
+                {{ publicacao.conteudo|linebreaks }}
+            </div>
+
+
+            {% if publicacao.tags %}
+
+                <div class="tags-noticia">
+
+                    <strong>ASSUNTOS RELACIONADOS:</strong>
+
+                    <p>{{ publicacao.tags }}</p>
+
+                </div>
+
+            {% endif %}
+
+        </article>
+
+
+        <section class="comentarios">
+
+            <div class="titulo-comentarios">
+
+                <p class="etiqueta">PARTICIPE DA CONVERSA</p>
+
+                <h2>Comentários<span>.</span></h2>
+
+                <p>Compartilhe sua opinião com respeito.</p>
+
+            </div>
+
+
+            {% if comentario_enviado %}
+
+                <p class="mensagem-sucesso">
+                    Seu comentário foi publicado!
+                </p>
+
+            {% endif %}
+
+
+            {% if erro_comentario %}
+
+                <p class="mensagem-erro">
+                    {{ erro_comentario }}
+                </p>
+
+            {% endif %}
+
+
+            {% if pode_comentar %}
+
+                <form class="formulario-comentario" method="POST">
+
+                    {% csrf_token %}
+
+                    <label for="comentario">Seu comentário</label>
+
+                    <textarea
+                        id="comentario"
+                        name="comentario"
+                        rows="4"
+                        placeholder="O que você pensa sobre essa notícia?"
+                        required
+                    ></textarea>
+
+                    <p class="aviso-conta">
+                        Seu comentário será publicado como {{ nome_leitor }}.
+                    </p>
+
+                    <button type="submit" class="botao-comentar">
+                        Enviar comentário
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <p class="aviso-conta">
+
+                    <a href="{% url 'login' %}">
+                        <strong>Entre na sua conta</strong>
+                    </a>
+
+                    ou
+
+                    <a href="{% url 'cadastro_leitor' %}">
+                        <strong>cadastre-se</strong>
+                    </a>
+
+                    para comentar.
+
+                </p>
+
+            {% endif %}
+
+
+            <div class="lista-comentarios">
+
+                <h3>Comentários publicados</h3>
+
+                {% for comentario in comentarios %}
+
+                    <div class="comentario-exemplo">
+
+                        <div class="avatar avatar-claro">
+                            {{ comentario.nome|first|upper }}
+                        </div>
+
+                        <div>
+
+                            <p class="nome-comentario">
+                                {{ comentario.nome }}
+                            </p>
+
+                            <p class="texto-comentario">
+                                {{ comentario.texto|linebreaksbr }}
+                            </p>
+
+                            <small>
+                                {{ comentario.data_criacao|date:"d/m/Y H:i" }}
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                {% empty %}
+
+                    <p>
+                        Seja o primeiro a comentar nesta notícia!
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <footer class="rodape">
+
+        <a href="{% url 'home' %}" class="logo">
+            nosso<span>SP.</span>
+        </a>
+
+        <p>Informação local. Vozes reais. Uma cidade inteira.</p>
+
+        <span>© 2026 Nosso SP</span>
+
+    </footer>
+
+
+    <script>
+
+        // Menu hambúrguer.
+
+        const botaoMenu = document.getElementById("botaoMenu");
+        const menuPrincipal = document.getElementById("menuPrincipal");
+
+        function alternarMenu(abrir) {
+            menuPrincipal.classList.toggle("is-open", abrir);
+            botaoMenu.setAttribute("aria-expanded", abrir);
+            botaoMenu.setAttribute("aria-label", abrir ? "Fechar menu" : "Abrir menu");
+        }
+
+        botaoMenu.addEventListener("click", function () {
+            alternarMenu(!menuPrincipal.classList.contains("is-open"));
+        });
+
+        // Fecha ao clicar em um link ou fora do cabeçalho.
+        document.addEventListener("click", function (evento) {
+            if (evento.target.closest(".menu a") || !evento.target.closest(".cabecalho")) {
+                alternarMenu(false);
+            }
+        });
+
+        // Fecha com a tecla Esc.
+        document.addEventListener("keydown", function (evento) {
+            if (evento.key === "Escape") {
+                alternarMenu(false);
+            }
+        });
+
+    </script>
+
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+
+        const GEOAPIFY_API_KEY = "f73beb4cb8c849f0a2ca9139a6728752";
+
+        const elementoMapa = document.getElementById("mapa-interativo");
+
+        if (elementoMapa) {
+
+            const rua = elementoMapa.dataset.rua;
+            const bairro = elementoMapa.dataset.bairro;
+            const regiao = elementoMapa.dataset.regiao;
+            const local = elementoMapa.dataset.local;
+
+            const endereco = [
+                rua,
+                bairro || (rua ? "" : local),
+                "São Paulo",
+                "SP",
+                "Brasil"
+            ].filter(Boolean).join(", ");
+
+            const mapa = L.map("mapa-interativo").setView(
+                [-23.5505, -46.6333],
+                11
+            );
+
+            L.tileLayer(
+                `https://maps.geoapify.com/v1/tile/osm-bright/{z}/{x}/{y}.png?apiKey=${GEOAPIFY_API_KEY}`,
+                {
+                    maxZoom: 20,
+                    attribution: 'Powered by <a href="https://www.geoapify.com/" target="_blank">Geoapify</a> | © OpenStreetMap'
+                }
+            ).addTo(mapa);
+
+
+            fetch(
+                `https://api.geoapify.com/v1/geocode/search?text=${encodeURIComponent(endereco)}&filter=countrycode:br&format=json&limit=1&apiKey=${GEOAPIFY_API_KEY}`
+            )
+
+            .then(response => {
+
+                if (!response.ok) {
+                    throw new Error("Erro ao consultar a Geoapify.");
+                }
+
+                return response.json();
+
+            })
+
+            .then(dados => {
+
+                if (dados.results && dados.results.length > 0) {
+
+                    const resultado = dados.results[0];
+
+                    const latitude = resultado.lat;
+                    const longitude = resultado.lon;
+
+                    mapa.setView(
+                        [latitude, longitude],
+                        16
+                    );
+
+                    const marcador = L.marker([
+                        latitude,
+                        longitude
+                    ]).addTo(mapa);
+
+                    marcador.bindPopup(
+                        `<strong>Local da notícia</strong><br>${endereco}`
+                    ).openPopup();
+
+                } else {
+
+                    document.getElementById("erro-mapa").style.display = "block";
+
+                }
+
+            })
+
+            .catch(erro => {
+
+                console.error("Erro no mapa:", erro);
+
+                document.getElementById("erro-mapa").style.display = "block";
+
+            });
+
+            setTimeout(() => {
+                mapa.invalidateSize();
+            }, 300);
+
+        }
+
+    </script>
+
+</body>
+
+</html>

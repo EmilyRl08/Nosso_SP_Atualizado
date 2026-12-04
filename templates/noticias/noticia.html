@@ -688,11 +688,17 @@ img {
 
                 <div class="informacoes">
 
-                    <div class="avatar">NS</div>
+                    <div class="avatar">
+                       {% if autor_nome %}
+                         {{ autor_nome|first|upper }}
+                       {% else %}
+                         NS
+                       {% endif %}
+                 </div>
 
                     <div>
 
-                        <p class="autor">Redação Nosso SP</p>
+                       <p class="autor">{{ autor_nome|default:"Redação Nosso SP" }}</p>
 
                         <p class="data">
 

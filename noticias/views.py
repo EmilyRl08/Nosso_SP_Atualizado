@@ -70,8 +70,8 @@ def tem_palavrao(texto):
 EMAIL_JORNALISTA = "jornalista@nossoSP.com"
 SENHA_JORNALISTA = "NossoSP123!"
 
-EMAIL_ADMIN = "admin@teste.com"
-SENHA_ADMIN = "admin123"
+EMAIL_ADMIN = "adminnossosp@gmail.com"
+SENHA_ADMIN = "adminnossosp123"
 
 EMAIL_LEITOR = "leitor@nossoSP.com"
 SENHA_LEITOR = "Leitor123!"

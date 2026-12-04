@@ -1,5 +1,6 @@
-
 import os
+import re
+import unicodedata
 
 from django.contrib.auth.hashers import check_password, make_password
 from django.conf import settings
@@ -18,6 +19,51 @@ EXTENSOES_FOTO = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
 TAMANHO_MAXIMO_FOTO = 5 * 1024 * 1024  # 5 MB
 EXTENSOES_CURRICULO = {".pdf", ".doc", ".docx"}
 TAMANHO_MAXIMO_CURRICULO = 5 * 1024 * 1024  # 5 MB
+
+
+# FILTRO DE PALAVRÕES
+# Para bloquear outra palavra, é só acrescentar na lista (sem acento).
+PALAVROES = [
+    "porra", "caralho", "merda", "bosta", "puta", "puto", "putaria",
+    "foda", "fodase", "foder", "fodido", "fodida", "cu", "cuzao", "cuzona",
+    "buceta", "boceta", "piroca", "pqp", "fdp", "vsf", "tnc",
+    "arrombado", "arrombada", "babaca", "otario", "otaria",
+    "desgracado", "desgracada", "corno", "vagabundo", "vagabunda",
+]
+
+# Números e símbolos usados para disfarçar letras (ex.: m3rd@).
+DISFARCES = str.maketrans("013457@$", "oieastas")
+
+
+def sem_repeticao(palavra):
+    """Junta letras repetidas: "meeerda" vira "merda"."""
+    return re.sub(r"(.)\1+", r"\1", palavra)
+
+
+PALAVROES_BLOQUEADOS = {
+    sem_repeticao(palavra + final)
+    for palavra in PALAVROES
+    for final in ["", "s"]
+}
+
+
+def tem_palavrao(texto):
+    texto = unicodedata.normalize("NFKD", texto.lower())
+    texto = "".join(c for c in texto if not unicodedata.combining(c))
+    texto = texto.translate(DISFARCES)
+
+    # Junta letras separadas: "p o r r a" ou "p.o.r.r.a".
+    texto = re.sub(
+        r"\b(?:[a-z][ .\-_*]+){2,}[a-z]\b",
+        lambda trecho: re.sub(r"[^a-z]", "", trecho.group()),
+        texto
+    )
+
+    # Compara palavra inteira, para não bloquear "curso" ou "computador".
+    return any(
+        sem_repeticao(palavra) in PALAVROES_BLOQUEADOS
+        for palavra in re.findall(r"[a-z]+", texto)
+    )
 
 
 # LOGINS TEMPORÁRIOS PARA TESTES
@@ -84,7 +130,7 @@ def login(request):
         if email == EMAIL_JORNALISTA and senha == SENHA_JORNALISTA:
             request.session["usuario_tipo"] = "jornalista"
             request.session["usuario_email"] = email
-            request.session["usuario_nome"] = "Nome do Jornalista"
+            request.session["usuario_nome"] = "João Silva"
             return redirect("painel")
 
         elif email == EMAIL_ADMIN and senha == SENHA_ADMIN:
@@ -162,6 +208,11 @@ def noticia(request):
 
         elif not texto:
             erro_comentario = "Escreva seu comentário."
+
+        elif tem_palavrao(texto):
+            erro_comentario = (
+                "Seu comentário não foi enviado porque contém palavrão."
+            )
 
         else:
             # O nome vem sempre da conta; o leitor não digita nome.

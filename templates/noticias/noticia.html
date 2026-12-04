@@ -15,31 +15,89 @@
 
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <style>
-        /* CABEÇALHO VERDE */
-        .cabecalho {
-            background: #343D2E;
-            color: #F3EBDD;
-            border-bottom: none;
+        /* MENU HAMBÚRGUER (celular) */
+        .hamburger {
+            display: none;
         }
 
-        .cabecalho .logo,
-        .cabecalho .menu a {
-            color: #F3EBDD;
-        }
+        @media (max-width: 800px) {
+            .cabecalho {
+                position: relative;
+                z-index: 1100; /* fica acima do mapa */
+                flex-wrap: nowrap;
+                gap: 12px;
+            }
 
-        .cabecalho .logo span,
-        .cabecalho .menu a:hover,
-        .cabecalho .menu a.ativo {
-            color: #E4B85E;
-        }
+            .cabecalho .logo {
+                margin-right: auto;
+            }
 
-        .cabecalho .botao-cabecalho {
-            background: #E4B85E;
-            color: #262722;
-        }
+            .hamburger {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                gap: 5px;
+                width: 44px;
+                height: 44px;
+                flex-shrink: 0;
+                border: 1px solid rgba(38, 39, 34, .2);
+                border-radius: 9px;
+                background: transparent;
+                cursor: pointer;
+            }
 
-        .cabecalho .botao-cabecalho:hover {
-            background: #F3EBDD;
+            .hamburger span {
+                width: 22px;
+                height: 2px;
+                border-radius: 2px;
+                background: #262722;
+                transition: transform .25s, opacity .25s;
+            }
+
+            /* Vira um X quando o menu está aberto */
+            .hamburger[aria-expanded="true"] span:nth-child(1) {
+                transform: translateY(7px) rotate(45deg);
+            }
+
+            .hamburger[aria-expanded="true"] span:nth-child(2) {
+                opacity: 0;
+            }
+
+            .hamburger[aria-expanded="true"] span:nth-child(3) {
+                transform: translateY(-7px) rotate(-45deg);
+            }
+
+            .cabecalho .menu {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                width: auto;
+                flex-direction: column;
+                align-items: stretch;
+                flex-wrap: nowrap;
+                gap: 0;
+                padding: 6px 7% 14px;
+                background: #F3EBDD;
+                border-bottom: 1px solid rgba(38, 39, 34, .12);
+                box-shadow: 0 16px 30px rgba(0, 0, 0, .14);
+                visibility: hidden;
+                opacity: 0;
+                transform: translateY(-8px);
+                transition: opacity .25s, transform .25s, visibility .25s;
+            }
+
+            .cabecalho .menu.is-open {
+                visibility: visible;
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            .cabecalho .menu a {
+                padding: 12px 0;
+                font-size: 14px;
+            }
         }
     </style>
 </head>
@@ -50,7 +108,7 @@
 
         <a href="{% url 'home' %}" class="logo">nosso<span>SP.</span></a>
 
-        <nav class="menu">
+        <nav class="menu" id="menuPrincipal">
             <a href="{% url 'home' %}">Início</a>
             <a href="{% url 'explorar' %}" class="ativo">Notícias</a>
             <a href="{% url 'home' %}#categorias">Categorias</a>
@@ -82,6 +140,19 @@
             </a>
 
         {% endif %}
+
+        <button
+            type="button"
+            class="hamburger"
+            id="botaoMenu"
+            aria-label="Abrir menu"
+            aria-controls="menuPrincipal"
+            aria-expanded="false"
+        >
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
 
     </header>
 
@@ -408,6 +479,40 @@
         <span>© 2026 Nosso SP</span>
 
     </footer>
+
+
+    <script>
+
+        // Menu hambúrguer.
+
+        const botaoMenu = document.getElementById("botaoMenu");
+        const menuPrincipal = document.getElementById("menuPrincipal");
+
+        function alternarMenu(abrir) {
+            menuPrincipal.classList.toggle("is-open", abrir);
+            botaoMenu.setAttribute("aria-expanded", abrir);
+            botaoMenu.setAttribute("aria-label", abrir ? "Fechar menu" : "Abrir menu");
+        }
+
+        botaoMenu.addEventListener("click", function () {
+            alternarMenu(!menuPrincipal.classList.contains("is-open"));
+        });
+
+        // Fecha ao clicar em um link ou fora do cabeçalho.
+        document.addEventListener("click", function (evento) {
+            if (evento.target.closest(".menu a") || !evento.target.closest(".cabecalho")) {
+                alternarMenu(false);
+            }
+        });
+
+        // Fecha com a tecla Esc.
+        document.addEventListener("keydown", function (evento) {
+            if (evento.key === "Escape") {
+                alternarMenu(false);
+            }
+        });
+
+    </script>
 
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>

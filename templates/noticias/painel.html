@@ -1,5 +1,5 @@
 {% load static %}
-{% firstof usuario_nome usuario_email "Jornalista" as nome_logado %}
+{% firstof request.session.usuario_nome usuario_nome "Jornalista" as nome_logado %}
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>

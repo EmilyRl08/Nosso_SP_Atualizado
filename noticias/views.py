@@ -70,8 +70,38 @@ def tem_palavrao(texto):
 EMAIL_JORNALISTA = "jornalista@nossoSP.com"
 SENHA_JORNALISTA = "NossoSP123!"
 
-EMAIL_ADMIN = "adminnossosp@gmail.com"
-SENHA_ADMIN = "adminnossosp123"
+ADMINISTRADORES = [
+    {
+        "nome": "Administrador",
+        "email": "adminnossosp@gmail.com",
+        "senha": "adminnossosp123"
+    },
+    {
+        "nome": "Raul",
+        "email": "rauladm@gmail.com",
+        "senha": "rauladm123"
+    },
+    {
+        "nome": "Isa",
+        "email": "isaadm@gmail.com",
+        "senha": "isaadm123"
+    },
+    {
+        "nome": "Rafa",
+        "email": "rafaadm@gmail.com",
+        "senha": "rafaadm123"
+    },
+    {
+        "nome": "Maria",
+        "email": "mariaadm@gmail.com",
+        "senha": "mariaadm123"
+    },
+    {
+        "nome": "Emily",
+        "email": "emilyadm@gmail.com",
+        "senha": "emilyadm123"
+    }
+]
 
 EMAIL_LEITOR = "leitor@nossoSP.com"
 SENHA_LEITOR = "Leitor123!"
@@ -133,9 +163,20 @@ def login(request):
             request.session["usuario_nome"] = "João Silva"
             return redirect("painel")
 
-        elif email == EMAIL_ADMIN and senha == SENHA_ADMIN:
+            
+
+                administrador = next(
+            (
+                admin for admin in ADMINISTRADORES
+                if admin["email"].lower() == email.lower()
+                and admin["senha"] == senha
+            ),
+            None
+        )
+
+        if administrador:
             request.session["usuario_tipo"] = "administrador"
-            request.session["usuario_email"] = email
+            request.session["usuario_email"] = administrador["email"]
             request.session["usuario_nome"] = "Administrador"
             return redirect("administracao")
 

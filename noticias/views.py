@@ -179,6 +179,7 @@ def logout(request):
     return redirect("login")
 
 
+
 # DETALHES DA NOTÍCIA E COMENTÁRIOS
 def noticia(request):
     publicacao_id = request.GET.get("id", "")
@@ -196,6 +197,17 @@ def noticia(request):
             id=publicacao_id,
             status="publicado"
         )
+
+    # Busca o nome do jornalista que criou a notícia.
+    autor_nome = ""
+
+    if publicacao.autor_email:
+        jornalista = Leitor.objects.filter(
+            email__iexact=publicacao.autor_email
+        ).first()
+
+        if jornalista:
+            autor_nome = jornalista.nome
 
     erro_comentario = ""
 
@@ -240,6 +252,7 @@ def noticia(request):
         "noticias/noticia.html",
         {
             "publicacao": publicacao,
+            "autor_nome": autor_nome,
             "comentarios": comentarios_publicados,
             "erro_comentario": erro_comentario,
             "comentario_enviado": request.GET.get("enviado") == "1",

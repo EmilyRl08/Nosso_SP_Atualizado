@@ -1,5 +1,5 @@
-
 {% load static %}
+{% firstof usuario_nome usuario_email "Jornalista" as nome_logado %}
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -9,13 +9,181 @@
 
     <link rel="stylesheet" href="{% static 'css/painel.css' %}">
     <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* MENU HAMBÚRGUER */
+
+        /* No computador, estas caixas não alteram o layout do painel.css */
+        .sidebar-top,
+        .sidebar-menu {
+            display: contents;
+        }
+
+        .hamburger {
+            display: none;
+        }
+
+        @media (max-width: 900px) {
+            html {
+                scroll-behavior: smooth;
+                scroll-padding-top: 85px;
+            }
+
+            body {
+                display: block !important;
+            }
+
+            body .sidebar {
+                position: sticky !important;
+                top: 0;
+                left: 0;
+                z-index: 1000;
+                display: block !important;
+                width: 100% !important;
+                height: auto !important;
+                min-height: 0 !important;
+                padding: 13px 16px !important;
+                overflow: visible !important;
+                transform: none !important;
+                box-sizing: border-box;
+                background: #343D2E !important;
+                color: #F3EBDD;
+            }
+
+            body .sidebar-top {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 15px;
+            }
+
+            body .sidebar .logo {
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .hamburger {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                gap: 5px;
+                width: 44px;
+                height: 44px;
+                padding: 0;
+                flex-shrink: 0;
+                border: 1px solid rgba(243, 235, 221, .25);
+                border-radius: 9px;
+                background: transparent;
+                cursor: pointer;
+            }
+
+            .hamburger span {
+                width: 22px;
+                height: 2px;
+                border-radius: 2px;
+                background: #F3EBDD;
+                transition: transform .25s, opacity .25s;
+            }
+
+            /* Vira um X quando o menu está aberto */
+            .hamburger[aria-expanded="true"] span:nth-child(1) {
+                transform: translateY(7px) rotate(45deg);
+            }
+
+            .hamburger[aria-expanded="true"] span:nth-child(2) {
+                opacity: 0;
+            }
+
+            .hamburger[aria-expanded="true"] span:nth-child(3) {
+                transform: translateY(-7px) rotate(-45deg);
+            }
+
+            body .sidebar-menu {
+                display: block;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                box-sizing: border-box;
+                max-height: calc(100vh - 71px);
+                max-height: calc(100dvh - 71px);
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                padding: 12px 16px 18px;
+                background: #343D2E;
+                border-top: 1px solid rgba(243, 235, 221, .18);
+                box-shadow: 0 16px 30px rgba(0, 0, 0, .25);
+                visibility: hidden;
+                opacity: 0;
+                transform: translateY(-8px);
+                transition: opacity .25s, transform .25s, visibility .25s;
+            }
+
+            body .sidebar-menu.is-open {
+                visibility: visible;
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            body .sidebar .sidebar-divider {
+                display: none;
+            }
+
+            body .sidebar .menu-label {
+                display: block;
+                margin: 4px 0 10px;
+            }
+
+            body .sidebar .menu {
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 4px;
+                margin: 0;
+                overflow: visible;
+            }
+
+            body .sidebar .menu-item {
+                width: 100%;
+                box-sizing: border-box;
+            }
+
+            body .sidebar .sidebar-bottom {
+                display: flex !important;
+                position: static !important;
+                margin-top: 15px !important;
+            }
+
+            body .main-content {
+                width: 100% !important;
+                margin-left: 0 !important;
+                box-sizing: border-box;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
     <aside class="sidebar">
 
-        <a href="{% url 'home' %}" class="logo">nosso<span>SP.</span></a>
+        <div class="sidebar-top">
+            <a href="{% url 'home' %}" class="logo">nosso<span>SP.</span></a>
+
+            <button
+                type="button"
+                class="hamburger"
+                id="botaoMenu"
+                aria-label="Abrir menu"
+                aria-controls="menuLateral"
+                aria-expanded="false"
+            >
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+
+        <div class="sidebar-menu" id="menuLateral">
 
         <div class="sidebar-divider"></div>
 
@@ -24,19 +192,19 @@
         <nav class="menu">
 
             <a href="{% url 'painel' %}" class="menu-item active">
-                <span>01</span> Início
+                <span></span> Início
             </a>
 
             <a href="{% url 'minhas_publicacoes' %}" class="menu-item">
-                <span>02</span> Minhas publicações
+                <span></span> Minhas publicações
             </a>
 
             <a href="{% url 'nova_noticia' %}" class="menu-item">
-                <span>03</span> Escrever notícia
+                <span></span> Escrever notícia
             </a>
 
             <a href="{% url 'explorar' %}" class="menu-item">
-                <span>04</span> Explorar portal
+                <span></span> Explorar portal
             </a>
 
             <a href="{% url 'logout' %}" class="menu-item sair">
@@ -48,6 +216,8 @@
         <div class="sidebar-bottom">
             <span class="status-dot"></span>
             <strong>Nosso SP</strong>
+        </div>
+
         </div>
 
     </aside>
@@ -64,10 +234,10 @@
             </div>
 
             <div class="user-info">
-                <div class="user-avatar">JS</div>
+                <div class="user-avatar">{{ nome_logado|slice:":1"|upper }}</div>
 
                 <div class="user-details">
-                    <strong>João Silva</strong>
+                    <strong>{{ nome_logado }}</strong>
                     <span>Jornalista</span>
                 </div>
             </div>
@@ -110,7 +280,7 @@
 
             <div>
                 <p class="eyebrow">BEM-VINDO DE VOLTA</p>
-                <h2>Olá, João. Bom ter você por aqui.</h2>
+                <h2>Olá, {{ nome_logado }}. Bom ter você por aqui.</h2>
             </div>
 
             <p>
@@ -182,7 +352,7 @@
 
                             <span class="publication-date">
                                 {{ publicacao.data_criacao|date:"d/m/Y" }}
-                                · Por João Silva
+                                · Por {{ nome_logado }}
                             </span>
 
                         </div>
@@ -250,6 +420,45 @@
         </footer>
 
     </main>
+
+    <script>
+        // Menu hambúrguer.
+
+        const botaoMenu = document.getElementById("botaoMenu");
+        const menuLateral = document.getElementById("menuLateral");
+
+        function alternarMenu(abrir) {
+            menuLateral.classList.toggle("is-open", abrir);
+            botaoMenu.setAttribute("aria-expanded", abrir);
+            botaoMenu.setAttribute("aria-label", abrir ? "Fechar menu" : "Abrir menu");
+        }
+
+        botaoMenu.addEventListener("click", function () {
+            alternarMenu(!menuLateral.classList.contains("is-open"));
+        });
+
+        // Fecha ao clicar em um link do menu.
+        menuLateral.querySelectorAll("a").forEach(function (link) {
+            link.addEventListener("click", function () {
+                alternarMenu(false);
+            });
+        });
+
+        // Fecha ao tocar fora do menu.
+        document.addEventListener("click", function (evento) {
+            if (!evento.target.closest(".sidebar")) {
+                alternarMenu(false);
+            }
+        });
+
+        // Fecha com a tecla Esc.
+        document.addEventListener("keydown", function (evento) {
+            if (evento.key === "Escape") {
+                alternarMenu(false);
+            }
+        });
+    </script>
+
 
 </body>
 </html>

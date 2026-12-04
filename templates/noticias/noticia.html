@@ -1,4 +1,3 @@
-
 {% load static %}
 
 <!DOCTYPE html>
@@ -15,6 +14,34 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <style>
+        /* CABEÇALHO VERDE */
+        .cabecalho {
+            background: #343D2E;
+            color: #F3EBDD;
+            border-bottom: none;
+        }
+
+        .cabecalho .logo,
+        .cabecalho .menu a {
+            color: #F3EBDD;
+        }
+
+        .cabecalho .logo span,
+        .cabecalho .menu a:hover,
+        .cabecalho .menu a.ativo {
+            color: #E4B85E;
+        }
+
+        .cabecalho .botao-cabecalho {
+            background: #E4B85E;
+            color: #262722;
+        }
+
+        .cabecalho .botao-cabecalho:hover {
+            background: #F3EBDD;
+        }
+    </style>
 </head>
 
 <body>

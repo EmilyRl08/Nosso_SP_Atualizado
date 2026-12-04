@@ -84,7 +84,7 @@ def login(request):
         if email == EMAIL_JORNALISTA and senha == SENHA_JORNALISTA:
             request.session["usuario_tipo"] = "jornalista"
             request.session["usuario_email"] = email
-            request.session["usuario_nome"] = "João Silva"
+            request.session["usuario_nome"] = "Nome do Jornalista"
             return redirect("painel")
 
         elif email == EMAIL_ADMIN and senha == SENHA_ADMIN:
